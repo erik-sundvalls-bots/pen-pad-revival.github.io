@@ -29,10 +29,10 @@
   border: 1px solid #ccc; box-shadow: 0 4px 14px rgba(0,0,0,0.15); border-radius: 4px;
 }
 .reveal .col.narrow img.shot { max-height: 210px; }
-.reveal .col.side-gallery img.shot-main { max-height: 360px; margin-bottom: 0.1em; }
-.reveal .thumb-row { display: flex; gap: 0.45em; justify-content: center; margin-top: 0.2em; }
+.reveal .col.side-gallery img.shot-main { max-height: 500px; margin-bottom: 0.15em; }
+.reveal .thumb-row { display: flex; gap: 0.45em; justify-content: center; margin-top: 0.5em; }
 .reveal .thumb-row a { flex: 1 1 50%; }
-.reveal .thumb-row img.shot { max-height: 125px; width: 100%; object-fit: cover; margin: 0; }
+.reveal .thumb-row img.shot { max-height: 155px; width: 100%; object-fit: cover; margin: 0; }
 
 .reveal .mention {
   margin-top: 0.6em; padding: 0.5em 0.7em; font-size: 0.62em; line-height: 1.35;
