@@ -76,11 +76,8 @@
 .reveal .img-grid2 img.shot { max-height: 300px; width: 100%; object-fit: contain; margin: 0; }
 .reveal .discussion { text-align: left; }
 .reveal .discussion > p { font-size: 0.75em; margin: 0.2em 0; }
-.reveal .inspiration { margin-top: 0.4em; position: relative; }
-.reveal .inspiration svg.caption-arrows {
-  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
-  pointer-events: none; overflow: visible; z-index: 2;
-}
+.reveal .inspiration { margin-top: 0.4em; }
+.reveal .inspiration .caption .dir { font-size: 1.45em; font-style: normal; line-height: 1; }
 .reveal .inspiration .col.col-earth { flex: 0 0 30%; }
 .reveal .inspiration img.shot { max-height: 300px; }
 .reveal .inspiration .caption { font-size: 0.45em; }
