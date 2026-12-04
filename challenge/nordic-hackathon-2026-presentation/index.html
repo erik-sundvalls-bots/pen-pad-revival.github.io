@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PEN&amp;PAD revival – Nordic Hackathon 2026 online bonus track</title>
+  <meta name="description" content="Short presentation (7 min + 3 min Q&amp;A) of the online PEN&amp;PAD bonus track of Nordic Hackathon 2026, its contributions and the post-hackathon Clinergy-style web remake.">
+  <link rel="icon" type="image/svg+xml" href="img/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+
+  <!--
+    NOTE for editors:
+    - Everything OUTSIDE this directory is linked with absolute URLs, so the
+      folder can be moved to any subdirectory of
+      https://github.com/pen-pad-revival/pen-pad-revival.github.io/tree/main/challenge
+    - Only files inside ./img/ are linked relatively.
+    - Press "S" for speaker view (notes contain timing suggestions), "O"/"Esc" for overview,
+      "F" for fullscreen. Total target: ~7 min talk + ~3 min questions.
+    - "Honorable mention" texts are DRAFTS for the jury/support team to adjust.
+  -->
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css" id="theme">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ============================================================ 1. TITLE -->
+<section class="title-slide" data-background-color="#f6f1e7">
+  <p class="kicker">Nordic Hackathon 2026 · online bonus track</p>
+  <h1>PEN&amp;PAD revival</h1>
+  <h3>Efficient, terminology-driven data entry –<br>30-year-old (often ignored) wisdom meets today's AI &amp; standards</h3>
+  <p class="small">
+    <a href="https://pen-pad-revival.github.io/">pen-pad-revival.github.io</a> ·
+    <a href="https://pen-pad-revival.github.io/challenge/">results: /challenge</a>
+  </p>
+  <p class="small muted">Online support team:<br>Alan Rector · Thomas Beale · Erik Sundvall · Rikard Lövström (on site in Stockholm/Kista)</p>
+  <p class="small">
+    <a href="https://nordichackathon2026.blogs.dsv.su.se/">Nordic Hackathon 2026</a> ·
+    <a href="https://docs.google.com/document/d/1_iXmggDJ45WfjTMyL-k7q_DANBMV3PqW78uLPXiW-GY/edit">track instructions</a> ·
+    <a href="https://www.linkedin.com/pulse/penpad-revived-nordic-hackathon-2026-bonus-track-erik-sundvall-dkcbf/">LinkedIn article</a> ·
+    <a href="https://discourse.openehr.org/t/pen-pad-nordic-hackathon-2026-bonus-track/17510">openEHR Discourse thread</a>
+  </p>
+  <aside class="notes">
+    ~15 s. Who we are: a small online extra track attached to the Nordic Hackathon 2026
+    (Kista, 18–20 Nov). Open for remote participants, free, no registration needed.
+  </aside>
+</section>
+
+<!-- ============================================================ 3. WHAT WE PROVIDED -->
+<section>
+  <h2>What participants got to start with</h2>
+  <div class="cols">
+    <div class="col">
+      <ul class="compact">
+        <li><a href="https://pen-pad-revival.github.io/">PEN&amp;PAD revival site</a>: 4 interviews with Alan Rector incl. a live Clinergy demo + full transcripts + Scientific publications etc.</li>
+        <li><a href="https://github.com/pen-pad-revival/pen-pad-revival.github.io/blob/main/assets/PEN-PAD-GALEN-GRAIL.pdf">"PEN&amp;PAD, GALEN &amp; GRAIL – lessons learned"</a> (draft by Alan, Nov 2026)</li>
+        <li><a href="https://opengalen.eggbird.eu/">OpenGALEN mirror</a> + <a href="https://erik-sundvalls-bots.github.io/opengalen-browser/#concept=Heart">OpenGALEN 8 browser</a></li>
+        <li><a href="https://pen-pad-revival.github.io/#clinergy">1998 Clinergy working demo for win XP or Linux+Wine</a> + a <a href="https://github.com/erik-sundvalls-bots/clinergy-extractor">extractor</a> (forms, rules, body maps → YAML)</li>
+        <li><a href="https://erik-sundvalls-bots.github.io/penpad-clinergy-workbench/">Workbench demo</a>: thumb-pain form → dynamically generated English/Swedish sentences, openEHR, FHIR and SNOMED&nbsp;CT content</li>
+        <li>The <a href="https://docs.google.com/document/d/1_iXmggDJ45WfjTMyL-k7q_DANBMV3PqW78uLPXiW-GY/edit">Nordic hackathon 2026 online bonus track instructions</a></li>
+        <li>Thu–Fri online Q&amp;A sessions with Alan, Thomas, Erik &amp; Rikard</li>
+      </ul>
+      <div class="thumb-row">
+        <a href="https://pen-pad-revival.github.io/interviews/alan-rector-part-1/#t=750">
+          <img class="shot" src="https://pen-pad-revival.github.io/assets/interviews/part-1/thumbs/12m30-homunculus-bodymap.webp" alt="Clinergy body-map homunculus in the interview with Alan Rector">
+        </a>
+        <a href="https://pen-pad-revival.github.io/interviews/alan-rector-part-1/#t=870">
+          <img class="shot" src="https://pen-pad-revival.github.io/assets/interviews/part-1/thumbs/14m30-thumb-pain-form.webp" alt="Clinergy thumb pain form during the live demo">
+        </a>
+      </div>
+      <p class="caption"><em>Video interviews with Alan Rector explaining usability goals and a demo of the PEN&amp;PAD-inspired Clinergy GP data entry system from 1998</em></p>
+    </div>
+    <div class="col side-gallery">
+      <a href="https://erik-sundvalls-bots.github.io/penpad-clinergy-workbench/">
+        <img class="shot shot-main" src="img/workbench-demo.jpg" alt="PEN&amp;PAD + Clinergy experimental workbench showing thumb pain form, EN/SV sentences, openEHR ZipEHR and FHIR">
+      </a>
+      <p class="caption"><em>Experimental workbench, outputs EN/SV narrative, openEHR, FHIR and SNOMED CT post-coordinated expressions like:</em><br><code>300955002 |Pain in thumb| : { 363698007 |Finding site| = (76505004 |Thumb structure| : 272741003 |Laterality| = 24028007 |Right|) }, { 246112005 |Severity| = 6736007 |Moderate severity| }, { 263502005 |Clinical course| = 1384228004 |Rapid onset| }</code></p>
+    </div>
+  </div>
+  <aside class="notes">
+    ~30 s. Mention the interviews (and Nowlan's 1993 thesis on the site) as the "why", and the
+    extractor/workbench as the "how" for AI agents. Submissions = pull requests to /challenge.
+  </aside>
+</section>
+
+<!-- ============================================================ 2. THE PROBLEM / IDEA -->
+<section>
+  <h2>The challenge</h2>
+  <div class="cols">
+    <div class="col">
+      <p><strong>Clinicians</strong> often want to talk or type freely - and read text<br><br><strong>The record</strong> needs structured, coded data…</p>
+      <p>… if we want safe decision support, good visualisations efficient research, automatic transfer to quality registers and other systems</p>
+      <p class="muted">Too often today: huge generic forms, irrelevant parts, endless dropdowns.</p>
+      <p>1990s British <strong>PEN&amp;PAD</strong> ambition:<br><strong><em>“offer only the clinically sensible next choices”</em></strong><br>driven by formal terminology – <strong><em>“</em></strong><strong>all and only what is sensible to say</strong><strong><em>”</em></strong>.</p>
+    </div>
+    <div class="col">
+      <ol class="steps">
+        <li class="fragment"><strong>Target</strong> – use speech, keyboard, body map and lists → the right focused entry form</li>
+        <li class="fragment"><strong>Refine</strong> – no nonsense forms, offer a few sensible options (details on demand)</li>
+        <li class="fragment"><strong>Validate</strong> – auto-generate narrative compact sentence: <em>"is this what you meant?"</em></li>
+        <li class="fragment"><strong>Bonus challenge:</strong> can you use same structure, but with patient-facing wording</li>
+      </ol>
+    </div>
+  </div>
+  <p class="contrib-intro"><strong>4 participant contributions</strong> at <a href="https://pen-pad-revival.github.io/challenge/">pen-pad-revival.github.io/challenge</a> – go explore yourselves!</p>
+  <div class="grid4 compact-cards fragment">
+    <a class="card" href="https://pen-pad-revival.github.io/challenge/penpad-snomed-nordqvist/"><strong>Terminology-driven input</strong><br><span>Gunnar Nordqvist</span></a>
+    <a class="card" href="https://pen-pad-revival.github.io/challenge/nimloth-penpad26/"><strong>Arne's function, in any language</strong><br><span>Anders Carlius / Nimloth</span></a>
+    <a class="card" href="https://github.com/pen-pad-revival/pen-pad-revival.github.io/blob/main/challenge/dynamic-primary-care-documentation/README.md"><strong>Dynamic documentation in primary care</strong><br><span>Marek Czajkowski</span></a>
+    <a class="card" href="https://github.com/pen-pad-revival/pen-pad-revival.github.io/tree/main/challenge/sendero"><strong>Sendero</strong><br><span>Francesc Mateu</span></a>
+  </div>
+  <aside class="notes">
+    ~45 s. Key message: structured data entry does not have to be painful — PEN&amp;PAD showed
+    dynamic, tailored forms can even be faster than dictation. Very little of that research reached
+    today's EHRs. Question to participants: what does that look like with local privacy-preserving AI,
+    speech recognition, openEHR/SNOMED CT/FHIR and modular EHRs?
+  </aside>
+</section>
+
+<!-- ============================================================ 5. NORDQVIST -->
+<section>
+  <h2 class="contrib">PEN&amp;PAD terminology-driven input</h2>
+  <p class="by">Gunnar Nordqvist ·
+    <a href="https://gunnarnordqvist.github.io/Hack/">live demo</a> ·
+    <a href="https://pen-pad-revival.github.io/challenge/penpad-snomed-nordqvist/">description</a> ·
+    <a href="https://github.com/gunnarnordqvist/Hack/tree/main/penpad-snomed">source</a></p>
+  <div class="cols">
+    <div class="col">
+      <ul class="compact">
+        <li>Free text and/or body map with close-ups</li>
+        <li>Output: Narrative sentences, SNOMED&nbsp;CT expression, openEHR, FHIR</li>
+        <li>Optional local in-browser AI &amp; speech!</li>
+        <li><span class="small">"The terminology decides structure, the AI model only suggests". options from SNOMED&nbsp;CT ECL/MRCM on <code>tx-nordics.fhir.org</code></span></li>
+      </ul>
+      <div class="mention">
+        <span class="label">Honorable mentions</span>
+        Free text or speech analysis as a start that suggests and prefills structure + smart and very transparent use of SNOMED&nbsp;CT and terminology server as constraints driver. Impressive amount of options. Good that level of AI certainty is clearly shown.
+      </div>
+      <a href="https://gunnarnordqvist.github.io/Hack/"><img class="shot shot-small" src="img/nordqvist-demo.jpg" alt="Screenshot of Gunnar Nordqvist's live demo"></a>
+    </div>
+    <div class="col">
+      <p class="note-small">Example: turn on “Local AI in the browser (optional)” for voice and say e.g.<br>“my stomach hurts since 4 days and it's getting worse” (or in Swedish: “Jag har haft ont i magen i fyra dagar och det blir bara värre”).</p>
+      <p class="note-small">Click “interpret” - Suggestion is then often automatically picked and  things from your text filled out in different parts of the structured form. Then add detail + confirm</p>
+      <div class="collage" style="height:480px">
+        <img src="img/nordqvist-1-tell.png" style="left:0;top:0;width:436px" alt="1. Tell: free text and Interpret button">
+        <img src="img/nordqvist-2-suggestions.png" style="left:289px;top:8px;width:298px" alt="2. Suggestions with SNOMED CT codes">
+        <img src="img/nordqvist-3-refine.png" style="left:12px;top:195px;width:297px" alt="3. Refine: part of the area and duration">
+        <img src="img/nordqvist-3b-progress.png" style="left:37px;top:401px;width:215px" alt="Progress: filled from your text">
+        <img src="img/nordqvist-4-confirm.png" style="left:348px;top:205px;width:240px" alt="4. Is this what you meant?">
+        <img src="img/nordqvist-5-output.png" style="left:348px;top:342px;width:224px" alt="5. Output: openEHR JSON">
+      </div>
+    </div>
+  </div>
+  <aside class="notes">~25 s.</aside>
+</section>
+
+<!-- ============================================================ 6. NIMLOTH -->
+<section>
+  <h2 class="contrib">Arne's function, in any language</h2>
+  <p class="by">Anders Carlius / Nimloth ·
+    <a href="https://penpad.nimloth.se">clinician demo</a> ·
+    <a href="https://penpad.nimloth.se/patient/">patient demo</a> ·
+    <a href="https://pen-pad-revival.github.io/challenge/nimloth-penpad26/">description</a></p>
+  <div class="cols">
+    <div class="col col-text-narrow">
+      <ul class="compact">
+        <li>Hackathon "Arne" scenario: hip fracture in Copenhagen → home care in Sweden</li>
+        <li>Clinician+patient modes</li>
+        <li>SNOMED&nbsp;CT server · openEHR (EHRbase) storage · FHIR EPS</li>
+        <li>One coded record shown in SV, NO, DA, FI, DE, EN + “plain” patient friendly Swedish</li>
+      </ul>
+      <div class="mention">
+        <span class="label">Honorable mention</span>
+        Impressive amount of multilingual output. Very well connected - both to an openEHR server and sending European Patient Summary (EPS) via FHIR<br><br>Bonus and for finding a real gap in the EPS standard (functional status) and for applying many of the principles Alan Rector mentioned
+      </div>
+    </div>
+    <div class="col">
+      <a href="https://pen-pad-revival.github.io/challenge/nimloth-penpad26/"><img class="shot" src="img/nimloth-clinician-mode.png" alt="Nimloth clinician mode: targeting, refinement and the same record in several languages"></a>
+    </div>
+  </div>
+  <aside class="notes">~25 s.</aside>
+</section>
+
+<!-- ============================================================ 7. CZAJKOWSKI -->
+<section data-visibility="hidden">
+  <h2 class="contrib">Dynamic clinical documentation in primary care</h2>
+  <p class="by">Marek Czajkowski, GP in Avesta ·
+    <a href="https://pen-pad-revival.github.io/challenge/dynamic-primary-care-documentation/">live prototype</a> ·
+    <a href="https://github.com/pen-pad-revival/pen-pad-revival.github.io/blob/main/challenge/dynamic-primary-care-documentation/README.md">description</a></p>
+  <div class="cols">
+    <div class="col">
+      <ul class="compact">
+        <li>Acute otitis media in a pre-filtered infection clinic</li>
+        <li>Site → presentation → targeted exam → assessment → validate</li>
+        <li>Structured data + concise note from the same captured facts</li>
+        <li>Low / <strong>bounded</strong> / high clinical variability – where does structure help?</li>
+      </ul>
+      <div class="mention unfinished">SLIDE NOT YET FINISHED</div>
+    </div>
+    <div class="col">
+      <a href="https://pen-pad-revival.github.io/challenge/dynamic-primary-care-documentation/"><img class="shot" src="https://pen-pad-revival.github.io/challenge/dynamic-primary-care-documentation/03-targeted-ear-examination.PNG" alt="Targeted ear examination step"></a>
+    </div>
+  </div>
+  <aside class="notes">~25 s.</aside>
+</section>
+
+<!-- ============================================================ 8. SENDERO -->
+<section data-visibility="hidden">
+  <h2 class="contrib">Sendero: from clinical meaning to a confirmed record</h2>
+  <p class="by">Francesc Mateu ·
+    <a href="https://github.com/pen-pad-revival/pen-pad-revival.github.io/tree/main/challenge/sendero">description</a> ·
+    <a href="https://github.com/pen-pad-revival/pen-pad-revival.github.io/blob/main/challenge/sendero/gallery.md">walkthrough</a></p>
+  <div class="cols">
+    <div class="col">
+      <ul class="compact">
+        <li>Pharmacist medication-renewal interview, built on real historical PROM answers</li>
+        <li>Target a concern → refine → review → confirm</li>
+        <li>Separate concept / interaction / information (openEHR) / evidence layers</li>
+        <li>Validated synthetic openEHR COMPOSITION</li>
+      </ul>
+      <div class="mention unfinished">SLIDE NOT YET FINISHED</div>
+    </div>
+    <div class="col">
+      <a href="https://github.com/pen-pad-revival/pen-pad-revival.github.io/blob/main/challenge/sendero/gallery.md"><img class="shot" src="https://pen-pad-revival.github.io/challenge/sendero/screenshots/full-consultation/15-interview-with-history-panel.png" alt="Sendero interview with refinement and history panel"></a>
+    </div>
+  </div>
+  <aside class="notes">~25 s. Then transition: "Most teams borrowed the UI ideas and text generation;
+    the deeper mechanics need more time than a hackathon – so we kept going."</aside>
+</section>
+
+<!-- ============================================================ 9. WHAT PEN&PAD KNEW -->
+<section data-background-color="#f6f1e7" data-visibility="hidden">
+  <h2>The revival: what PEN&amp;PAD already knew</h2>
+  <div class="cols">
+    <div class="col">
+      <ul class="compact">
+        <li><strong>Useful and usable</strong> first – terminology was a means, found by
+          user-centred design with GPs, actors as patients, cardboard prototypes</li>
+        <li class="fragment"><strong>Sanctions:</strong> grammar says <em>Injury hasLocation BodyPart</em>;
+          sense says <em>Dislocation hasLocation Digit</em> → the form only offers what makes sense</li>
+        <li class="fragment"><strong>Most-specific defaults:</strong> form fragments are hung on the
+          ontology and inherited – forms are <em>assembled</em>, not hand-built one by one</li>
+        <li class="fragment"><strong>Clean layers:</strong> meaning ≠ background knowledge ≠ patient data</li>
+      </ul>
+    </div>
+    <div class="col narrow">
+      <blockquote>"Exhaustive is the enemy of the useful."<br><span class="small">– Alan Rector, <a href="https://pen-pad-revival.github.io/interviews/alan-rector-part-2/#t=333">interview part 2</a></span></blockquote>
+      <p class="small">
+        <a href="https://github.com/pen-pad-revival/pen-pad-revival.github.io/blob/main/assets/PEN-PAD-GALEN-GRAIL.pdf">Rector 2026:<br>PEN&amp;PAD, GALEN &amp; GRAIL (draft 2026)</a><br>
+        +<br>
+        <a href="https://github.com/pen-pad-revival/pen-pad-revival.github.io/blob/main/assets/WA-Nowlan-thesis-1993-A5.pdf">Nowlan 1993 thesis</a>: a compositional,
+        constrained, generative formalism – "fracture of the humerus is sensible, fracture of the eyebrow is not"
+      </p>
+    </div>
+  </div>
+  <aside class="notes">
+    ~40 s. Revival part starts here (2–3 min in total, slides 9–12).
+    Nowlan's abstract: enumerative classifications explode combinatorially; SMK is recursively compositional,
+    constrained to well-formed ("sensible") compositions and generative. PEN&amp;PAD: Practitioners Entering
+    Notes / Practitioners Accessing Data. Alan's draft: the user-centred design process is arguably more
+    important than the knowledge representation.
+  </aside>
+</section>
+
+<!-- ============================================================ 10. THE REMAKE -->
+<section>
+  <h2><strong>After/during the hackathon: Clinergy full web remake</strong></h2>
+  <p class="by"><a href="https://erik-sundvalls-bots.github.io/penpad-clinergy-workbench/remake/">Try it: PEN&amp;PAD-style body-map remake</a> ·
+    <a href="https://github.com/erik-sundvalls-bots/penpad-clinergy-workbench/tree/main/remake">open source</a> ·
+    <a href="https://github.com/erik-sundvalls-bots/penpad-clinergy-workbench/issues">report issues</a></p>
+  <div class="cols">
+    <div class="col">
+      <ul class="compact">
+        <li>The 1998 Windows XP-era demo, rebuilt in the browser - to make research come alive, be tried and understood</li>
+        <li>Body-map art redrawn by AI e.g. "in the style of Leonardo DA Vinci" – free “CC0” License<strong>.</strong> Allows uploadable <strong>image packs</strong> &amp; <strong>language packs</strong> let end users and their AIs can experiment</li>
+      </ul>
+      <p class="list-head">Try!</p>
+      <ul class="compact">
+        <li>Pick patient Lars or Eva → <code>SYM</code> symptoms or <code>DIS</code> organ-system filters with special maps</li>
+        <li>try smart keyboard entry; combine abbreviations.</li>
+      </ul>
+      <p class="list-head">Try two ways to same detail</p>
+      <ul class="compact">
+        <li><code>DIS:</code> upp res → cough: More… → Exam: resp…</li>
+        <li><code>SYM:</code> cough → upper resp… → Exam: resp…</li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="img-grid2">
+        <a href="https://erik-sundvalls-bots.github.io/penpad-clinergy-workbench/remake/"><img class="shot" src="img/remake-bodymap.jpg" alt="Symptom selector with CC0 Leonardo-style body map"></a>
+        <a href="https://erik-sundvalls-bots.github.io/penpad-clinergy-workbench/remake/"><img class="shot" src="img/remake-thumb-form.jpg" alt="Thumb pain form with live summary sentence"></a>
+        <img class="shot" src="img/clinergy-1998-thumb-pain.png" alt="Original 1998 Clinergy thumb pain form">
+        <img class="shot" src="img/remake-foot-map.png" alt="Remake symptom selector with foot close-up map">
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    ~45 s. Copyright status of the original artwork is unclear (Alan says we can consider Clinergy open source),
+    so images were recreated under CC0. Original images are never published (CI guard).
+    Invite the audience to open it on their phones/laptops now.
+  </aside>
+</section>
+
+<!-- ============================================================ 11. IMPLICATIONS FOR GP EHR UX -->
+<section data-background-color="#eef4f0">
+  <h2>Implications for EHR UX – today and tomorrow?</h2>
+  <ul class="implications">
+    <li class="fragment"><strong>Relevant options, not giant forms</strong> – structured entry can compete with dictation when the system knows what is sensible next</li>
+    <li class="fragment"><strong>AI proposes, terminology disposes</strong> – speech/LLMs for coarse targeting; ontology + templates constrain; clinician confirms generated sentences</li>
+    <li class="fragment"><strong>One structured core, many surfaces</strong> – keyboard, mouse, voice, touch (pinch, swipe), patient-facing wording, any language</li>
+    <li class="fragment"><strong>Modular EHRs make it deployable</strong> – a better entry UI can be plugged in on openEHR/FHIR without replacing the whole EHR</li>
+    <li class="fragment"><strong>Maintainability needs a knowledge layer</strong> – forms assembled from an ontology/knowledge graph (a modern "OpenGALEN 9"?) instead of thousands of hand-built forms</li>
+  </ul>
+  <aside class="notes">
+    ~60 s. THE key message to highlight. Clinergy was an entry system for general practice — exactly the
+    domain where current EHRs are criticised for documentation burden. Link to Marek's question about
+    clinical variability: works best where variability is bounded; free capture + selective structuring
+    for the unselected consultation.
+  </aside>
+</section>
+
+<!-- ============================================================ 13. QUESTIONS -->
+<section class="title-slide" data-background-color="#f6f1e7">
+  <h2><strong>Questions? Discussion!</strong></h2>
+  <div class="discussion">
+    <p><strong>Late submissions welcome, see</strong> <a href="https://github.com/pen-pad-revival/pen-pad-revival.github.io/tree/main/challenge#long-tail-hackathon-followup---online-penpad-bonus-track">"Long tail" section in /challenge</a> Examples:</p>
+    <ul class="compact">
+      <li>Voice- and touch-first (pinch, swipe) versions? Fork and experiment "widely and wildly"</li>
+      <li>Would a Vitalis+online hack-track be interesting?</li>
+    </ul>
+    <p class="list-head small">Other rather old inspiration sources</p>
+    <ul class="compact">
+      <li>Graphical symbol languages for visualisation?<span class="small"> 2008</span></li>
+      <li>Patient overviews using bodymaps etc? Input + output with semantic zooming UX?<span class="small"> 2007</span></li>
+    </ul>
+  </div>
+  <div class="cols inspiration">
+    <div class="col col-earth">
+      <img class="shot" src="img/sundvall-2007-google-earth.png" alt="Google Earth based EHR overview prototype with abdomen regions and an entry form selector">
+    </div>
+    <div class="col">
+      <div class="cols">
+        <div class="col"><p class="caption"><em>Examples of VCM icons created by combining central pictograms, external shapes, colors and top-right pictograms. Simple physiological or pathological states are represented by combining a color that indicates the moment at which the patient state occurs, a shape that distinguishes pathological (square) and physiological (circle) states, and a central pictogram. These icons can be reused for building drug and test icons.</em><br>Lamy, JB., Duclos, C., Bar-Hen, A. <em>et al.</em> An iconic language for the graphical representation of medical concepts. <em>BMC Med Inform Decis Mak</em> <strong>8</strong>, 16 (2008). <a href="https://doi.org/10.1186/1472-6947-8-16">https://doi.org/10.1186/1472-6947-8-16</a></p></div>
+        <div class="col"><img class="shot" src="img/lamy-2008-vcm-icons.png" alt="Examples of VCM icons"></div>
+      </div>
+      <p class="caption"><em>A screenshot from Google Earth showing a tilted region based visualization in the prototyping environment. The abdomen region has been zoomed in so that subregions are visible. Two previous notes relating to stomach are seen, with the most recent one on top. The oesophagus region is too far away to show subregions and indicates that it contains four previous notes. A stomach related entry form selector has been opened by clicking the stomach ‘target’</em> Sundvall, E, et al. "Graphical overview and navigation of electronic health records in a prototyping environment using Google Earth and open EHR archetypes." <em>Medinfo</em>. 2007 <a href="https://ebooks.iospress.nl/volumearticle/11136">https://ebooks.iospress.nl/volumearticle/11136</a></p>
+    </div>
+  </div>
+  <aside class="notes">~3 min Q&amp;A.</aside>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: "c/t",
+    width: 1280,
+    height: 800,
+    margin: 0.03,
+    transition: "fade",
+    plugins: [RevealNotes]
+  });
+  // Open links in a new tab so the presentation stays put
+  document.querySelectorAll(".reveal a[href^='http']").forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+</script>
+</body>
+</html>

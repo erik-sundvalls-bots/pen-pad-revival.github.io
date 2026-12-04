@@ -1,0 +1,83 @@
+:root {
+  --r-main-font-size: 30px;
+  --r-heading-color: #3b2f1e;
+  --r-link-color: #1f5f8b;
+  --accent: #a0522d;
+}
+.reveal { color: #222; }
+.reveal h1 { font-size: 2.4em; }
+.reveal h2 { font-size: 1.45em; margin-bottom: 0.4em; }
+.reveal h2.contrib { font-size: 1.3em; margin-bottom: 0.1em; }
+.reveal h3 { font-size: 0.95em; font-weight: normal; text-transform: none; }
+.reveal .kicker { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.6em; color: var(--accent); }
+.reveal .small { font-size: 0.6em; }
+.reveal .muted { color: #777; }
+.reveal .by { font-size: 0.6em; color: #555; margin: 0 0 0.6em; }
+.reveal .caption { font-size: 0.5em; color: #666; margin: 0.2em 0 0; }
+
+.reveal .cols { display: flex; gap: 1.2em; align-items: flex-start; text-align: left; }
+.reveal .col { flex: 1 1 50%; }
+.reveal .col.narrow { flex: 0 0 34%; }
+.reveal .col.side-gallery { flex: 0 0 42%; text-align: center; }
+.reveal ul, .reveal ol { margin-left: 1em; }
+.reveal ul.compact li, .reveal ol.steps li { font-size: 0.72em; margin-bottom: 0.35em; line-height: 1.3; }
+.reveal .cols p { font-size: 0.78em; }
+.reveal .cols .caption { font-size: 0.5em; margin: 0.15em 0 0.35em; }
+
+.reveal img.shot {
+  max-width: 100%; max-height: 470px; margin: 0 0 0.3em;
+  border: 1px solid #ccc; box-shadow: 0 4px 14px rgba(0,0,0,0.15); border-radius: 4px;
+}
+.reveal .col.narrow img.shot { max-height: 210px; }
+.reveal .col.side-gallery img.shot-main { max-height: 500px; margin-bottom: 0.15em; }
+.reveal .thumb-row { display: flex; gap: 0.45em; justify-content: center; margin-top: 0.5em; }
+.reveal .thumb-row a { flex: 1 1 50%; }
+.reveal .thumb-row img.shot { max-height: 155px; width: 100%; object-fit: cover; margin: 0; }
+
+.reveal .mention {
+  margin-top: 0.6em; padding: 0.5em 0.7em; font-size: 0.62em; line-height: 1.35;
+  background: #fff7e6; border-left: 6px solid #e0a030; border-radius: 4px;
+}
+.reveal .mention .label { display: block; font-weight: bold; color: #8a5a00; margin-bottom: 0.2em; }
+.reveal .draft {
+  font-size: 0.75em; font-weight: normal; color: #b00; border: 1px dashed #b00;
+  padding: 0 0.3em; border-radius: 3px; text-transform: uppercase;
+}
+
+.reveal .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6em; margin: 0.8em auto; max-width: 90%; }
+.reveal .grid4 .card {
+  display: block; padding: 0.6em; border: 2px solid #d9cbb0; border-radius: 8px;
+  background: #fbf8f2; font-size: 0.7em; color: #3b2f1e; text-align: left;
+}
+.reveal .grid4 .card span { color: #666; font-size: 0.85em; }
+.reveal .grid4 .card:hover { border-color: var(--accent); }
+
+.reveal blockquote { width: 100%; box-sizing: border-box; font-size: 0.8em; background: #fff; padding: 0.5em; }
+
+.reveal ul.implications { list-style: none; margin: 0; }
+.reveal ul.implications li {
+  font-size: 0.7em; text-align: left; margin-bottom: 0.45em; padding: 0.35em 0.6em;
+  background: #fff; border-left: 6px solid #3c8d5a; border-radius: 4px;
+}
+.reveal .cta { background: #eef4f0; padding: 0.6em; border-radius: 8px; }
+.reveal .links-final p { margin: 0.35em 0; }
+
+/* Added when round-tripping the deck through Google Slides (Dec 2026) */
+.reveal .col.col-text-narrow { flex: 0 0 38%; }
+.reveal img.shot.shot-small { max-height: 200px; margin-top: 0.4em; }
+.reveal .collage { position: relative; width: 100%; overflow: hidden; }
+.reveal .collage img { position: absolute; margin: 0; border: 1px solid #ccc; border-radius: 4px; }
+.reveal .mention.unfinished { font-size: 1.6em; font-weight: bold; text-align: center; color: #3b2f1e; }
+.reveal .contrib-intro { font-size: 0.75em; margin: 0.5em 0 0.1em; }
+.reveal .grid4.compact-cards { margin: 0.3em auto; gap: 0.4em; }
+.reveal .grid4.compact-cards .card { padding: 0.35em 0.6em; }
+.reveal .cols p.list-head, .reveal p.list-head { font-size: 0.72em; margin: 0.3em 0 0.2em; }
+.reveal .img-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3em; }
+.reveal .img-grid2 img.shot { max-height: 300px; width: 100%; object-fit: contain; margin: 0; }
+.reveal .discussion { text-align: left; }
+.reveal .discussion > p { font-size: 0.75em; margin: 0.2em 0; }
+.reveal .inspiration { margin-top: 0.4em; }
+.reveal .inspiration .col.col-earth { flex: 0 0 30%; }
+.reveal .inspiration img.shot { max-height: 300px; }
+.reveal .inspiration .caption { font-size: 0.45em; }
+.reveal .cols p.note-small { font-size: 0.55em; margin: 0 0 0.5em; }
