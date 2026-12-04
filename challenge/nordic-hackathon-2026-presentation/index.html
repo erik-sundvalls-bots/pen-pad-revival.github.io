@@ -346,16 +346,15 @@
     </ul>
   </div>
   <div class="cols inspiration">
-    <svg class="caption-arrows" viewBox="0 0 1280 361" aria-hidden="true"></svg>
     <div class="col col-earth">
-      <img class="shot" src="img/sundvall-2007-google-earth.png" alt="Google Earth based EHR overview prototype with abdomen regions and an entry form selector" id="inspiration-earth">
+      <img class="shot" src="img/sundvall-2007-google-earth.png" alt="Google Earth based EHR overview prototype with abdomen regions and an entry form selector">
     </div>
     <div class="col">
       <div class="cols">
-        <div class="col"><p class="caption caption-vcm"><em>Examples of VCM icons created by combining central pictograms, external shapes, colors and top-right pictograms. Simple physiological or pathological states are represented by combining a color that indicates the moment at which the patient state occurs, a shape that distinguishes pathological (square) and physiological (circle) states, and a central pictogram. These icons can be reused for building drug and test icons.</em><br>Lamy, JB., Duclos, C., Bar-Hen, A. <em>et al.</em> An iconic language for the graphical representation of medical concepts. <em>BMC Med Inform Decis Mak</em> <strong>8</strong>, 16 (2008). <a href="https://doi.org/10.1186/1472-6947-8-16">https://doi.org/10.1186/1472-6947-8-16</a></p></div>
-        <div class="col"><img class="shot" src="img/lamy-2008-vcm-icons.png" alt="Examples of VCM icons" id="inspiration-vcm"></div>
+        <div class="col"><p class="caption"><em>Examples of VCM icons created by combining central pictograms, external shapes, colors and top-right pictograms. Simple physiological or pathological states are represented by combining a color that indicates the moment at which the patient state occurs, a shape that distinguishes pathological (square) and physiological (circle) states, and a central pictogram. These icons can be reused for building drug and test icons.</em><br>Lamy, JB., Duclos, C., Bar-Hen, A. <em>et al.</em> An iconic language for the graphical representation of medical concepts. <em>BMC Med Inform Decis Mak</em> <strong>8</strong>, 16 (2008). <a href="https://doi.org/10.1186/1472-6947-8-16">https://doi.org/10.1186/1472-6947-8-16</a> <span class="dir" aria-hidden="true">➡️</span></p></div>
+        <div class="col"><img class="shot" src="img/lamy-2008-vcm-icons.png" alt="Examples of VCM icons"></div>
       </div>
-      <p class="caption caption-earth"><em>A screenshot from Google Earth showing a tilted region based visualization in the prototyping environment. The abdomen region has been zoomed in so that subregions are visible. Two previous notes relating to stomach are seen, with the most recent one on top. The oesophagus region is too far away to show subregions and indicates that it contains four previous notes. A stomach related entry form selector has been opened by clicking the stomach ‘target’</em> Sundvall, E, et al. "Graphical overview and navigation of electronic health records in a prototyping environment using Google Earth and open EHR archetypes." <em>Medinfo</em>. 2007 <a href="https://ebooks.iospress.nl/volumearticle/11136">https://ebooks.iospress.nl/volumearticle/11136</a></p>
+      <p class="caption"><span class="dir" aria-hidden="true">⬅️</span> <em>A screenshot from Google Earth showing a tilted region based visualization in the prototyping environment. The abdomen region has been zoomed in so that subregions are visible. Two previous notes relating to stomach are seen, with the most recent one on top. The oesophagus region is too far away to show subregions and indicates that it contains four previous notes. A stomach related entry form selector has been opened by clicking the stomach ‘target’</em> Sundvall, E, et al. "Graphical overview and navigation of electronic health records in a prototyping environment using Google Earth and open EHR archetypes." <em>Medinfo</em>. 2007 <a href="https://ebooks.iospress.nl/volumearticle/11136">https://ebooks.iospress.nl/volumearticle/11136</a></p>
     </div>
   </div>
   <aside class="notes">~3 min Q&amp;A.</aside>
@@ -378,66 +377,6 @@
   });
   // Open links in a new tab so the presentation stays put
   document.querySelectorAll(".reveal a[href^='http']").forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
-
-  (function drawCaptionArrows() {
-    const draw = () => {
-      const root = document.querySelector('.inspiration');
-      const svg = root && root.querySelector('svg.caption-arrows');
-      if (!root || !svg) return;
-      const ir = root.getBoundingClientRect();
-      if (!ir.width || !ir.height) return;
-      const vbW = root.offsetWidth, vbH = root.offsetHeight;
-      svg.setAttribute('viewBox', '0 0 ' + vbW + ' ' + vbH);
-      const loc = el => {
-        const r = el.getBoundingClientRect();
-        return {
-          x: (r.left - ir.left) * vbW / ir.width,
-          y: (r.top - ir.top) * vbH / ir.height,
-          w: r.width * vbW / ir.width,
-          h: r.height * vbH / ir.height
-        };
-      };
-      const earthEl = document.getElementById('inspiration-earth');
-      const vcmEl = document.getElementById('inspiration-vcm');
-      const vcmCapEl = root.querySelector('.caption-vcm');
-      const earthCapEl = root.querySelector('.caption-earth');
-      if (!earthEl || !vcmEl || !vcmCapEl || !earthCapEl) return;
-      const earthImg = loc(earthEl);
-      const vcmImg = loc(vcmEl);
-      const vcmCap = loc(vcmCapEl);
-      const earthCap = loc(earthCapEl);
-      // Mid caption (VCM / Lamy 2008) -> right-hand VCM icons
-      const vcmX1 = vcmCap.x + vcmCap.w + 4;
-      const vcmY1 = vcmCap.y + Math.min(vcmCap.h * 0.48, vcmImg.h * 0.48);
-      const vcmX2 = vcmImg.x - 8;
-      const vcmY2 = vcmImg.y + vcmImg.h * 0.48;
-      // Bottom caption (Google Earth / Sundvall 2007) -> left-hand Earth image
-      // Gentle elbow in the gutter so the short gap still reads as a clear pointer
-      const eX1 = earthCap.x - 10;
-      const eY1 = earthCap.y + 16;
-      const eX2 = earthImg.x + earthImg.w + 8;
-      const eY2 = earthImg.y + earthImg.h * 0.70;
-      const gutterX = (eX1 + eX2) / 2;
-      svg.innerHTML = `
-        <defs>
-          <marker id="caption-arrowhead" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
-            <path d="M0,0 L10,4 L0,8 Z" fill="#a0522d"/>
-          </marker>
-        </defs>
-        <path d="M${vcmX1.toFixed(1)},${vcmY1.toFixed(1)} L${vcmX2.toFixed(1)},${vcmY2.toFixed(1)}"
-              stroke="#a0522d" stroke-width="2.2" fill="none" stroke-linecap="round" marker-end="url(#caption-arrowhead)"/>
-        <path d="M${eX1.toFixed(1)},${eY1.toFixed(1)} C${gutterX.toFixed(1)},${eY1.toFixed(1)} ${gutterX.toFixed(1)},${eY2.toFixed(1)} ${eX2.toFixed(1)},${eY2.toFixed(1)}"
-              stroke="#a0522d" stroke-width="2.2" fill="none" stroke-linecap="round" marker-end="url(#caption-arrowhead)"/>
-      `;
-    };
-    if (window.Reveal) {
-      if (Reveal.isReady()) draw();
-      Reveal.on('ready', draw);
-      Reveal.on('slidechanged', draw);
-      Reveal.on('resize', draw);
-    }
-    window.addEventListener('resize', draw);
-  })();
 </script>
 </body>
 </html>
