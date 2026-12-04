@@ -19,6 +19,8 @@ The [Nordic hackathon main page](https://nordichackathon2026.blogs.dsv.su.se/) l
 * Dynamic clinical documentation in primary care – exploring clinical variability with an acute otitis media prototype. By Marek Czajkowski. [Info/Readme-file](https://github.com/pen-pad-revival/pen-pad-revival.github.io/blob/main/challenge/dynamic-primary-care-documentation/README.md) and [live prototype demo](https://pen-pad-revival.github.io/challenge/dynamic-primary-care-documentation/)
 * [Sendero: from clinical meaning to a confirmed record](./sendero/) — PEN&PAD-style assessment fragments, progressive refinement and a bounded openEHR composition example, by Francesc Mateu.
 
+Slides presenting the bonus track and its contributions: [Nordic Hackathon 2026 presentation](./nordic-hackathon-2026-presentation/) (reveal.js; press `S` for speaker notes).
+
 # Long tail Hackathon followup - Online PEN&PAD bonus track
 If you did not have time to participate or found this later, then feel free to add late submissions here instead:
 
