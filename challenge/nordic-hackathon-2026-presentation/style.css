@@ -61,3 +61,23 @@
 }
 .reveal .cta { background: #eef4f0; padding: 0.6em; border-radius: 8px; }
 .reveal .links-final p { margin: 0.35em 0; }
+
+/* Added when round-tripping the deck through Google Slides (Dec 2026) */
+.reveal .col.col-text-narrow { flex: 0 0 38%; }
+.reveal img.shot.shot-small { max-height: 200px; margin-top: 0.4em; }
+.reveal .collage { position: relative; width: 100%; overflow: hidden; }
+.reveal .collage img { position: absolute; margin: 0; border: 1px solid #ccc; border-radius: 4px; }
+.reveal .mention.unfinished { font-size: 1.6em; font-weight: bold; text-align: center; color: #3b2f1e; }
+.reveal .contrib-intro { font-size: 0.75em; margin: 0.5em 0 0.1em; }
+.reveal .grid4.compact-cards { margin: 0.3em auto; gap: 0.4em; }
+.reveal .grid4.compact-cards .card { padding: 0.35em 0.6em; }
+.reveal .cols p.list-head, .reveal p.list-head { font-size: 0.72em; margin: 0.3em 0 0.2em; }
+.reveal .img-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3em; }
+.reveal .img-grid2 img.shot { max-height: 300px; width: 100%; object-fit: contain; margin: 0; }
+.reveal .discussion { text-align: left; }
+.reveal .discussion > p { font-size: 0.75em; margin: 0.2em 0; }
+.reveal .inspiration { margin-top: 0.4em; }
+.reveal .inspiration .col.col-earth { flex: 0 0 30%; }
+.reveal .inspiration img.shot { max-height: 300px; }
+.reveal .inspiration .caption { font-size: 0.45em; }
+.reveal .cols p.note-small { font-size: 0.55em; margin: 0 0 0.5em; }
