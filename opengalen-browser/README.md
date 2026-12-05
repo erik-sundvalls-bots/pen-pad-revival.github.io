@@ -2,9 +2,9 @@
 
 This folder is a copy of the built static site (`site/`) from
 [erik-sundvalls-bots/opengalen-browser](https://github.com/erik-sundvalls-bots/opengalen-browser)
-at commit `4c9fe43107fe1438b0b1275ce157cdfbd6901986`.
+at commit `69b02dda25e985c569438f6ebb78c0f193d43c03`.
 
-The browser code is MIT. The terminology data in `data/` is a compiled form of the OpenGALEN 8 sources and is under the GALEN Open Source License (GOSL) 1.0. The licence text is [gosl.html](gosl.html). The unmodified GALEN sources that this build was made from are in the source repository: [sources/](https://github.com/erik-sundvalls-bots/opengalen-browser/tree/4c9fe43107fe1438b0b1275ce157cdfbd6901986/sources).
+The browser code is MIT. The terminology data in `data/` is a compiled form of the OpenGALEN 8 sources and is under the GALEN Open Source License (GOSL) 1.0. The licence text is [gosl.html](gosl.html). The unmodified GALEN sources that this build was made from are in the source repository: [sources/](https://github.com/erik-sundvalls-bots/opengalen-browser/tree/69b02dda25e985c569438f6ebb78c0f193d43c03/sources).
 
 To suggest an improvement or a feature, see [Suggest improvement/feature](https://github.com/erik-sundvalls-bots/opengalen-browser/issues) or [open one](https://github.com/erik-sundvalls-bots/opengalen-browser/issues/new).
 

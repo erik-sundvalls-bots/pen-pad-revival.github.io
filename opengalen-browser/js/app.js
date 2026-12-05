@@ -11,9 +11,10 @@
   }
   document.getElementById("about-btn").addEventListener("click", openAbout);
   about.addEventListener("close", () => { if (model) draw(); });
-  // A permalink or query that already names a concept skips the automatic
-  // About dialog. A plain visit still opens it. The About button always can.
-  if (!requestedName()) openAbout();
+  // A permalink, a lesson address, or a query that already names a concept
+  // skips the automatic About dialog. A plain visit still opens it.
+  // The tour does not start by itself. The About button always can.
+  if (!requestedName() && !hashLesson()) openAbout();
 
   function setPanelOpen(open) {
     panelEl.classList.toggle("is-collapsed", !open);
@@ -37,7 +38,7 @@
   const suggest = document.getElementById("suggest");
   const panel = document.getElementById("panel-body");
   const tip = document.getElementById("tip");
-  const state = { showGen: true, siblings: false, children: true, ancestorsOnly: false, labels: true, clustering: true, marking: true, expanded: new Set(), childExtra: 0, focus: 0, rels: new Set(), relEdges: [], relOn: false, relReady: false, quals: new Set(), qualEdges: [], qualOn: false, qualReady: false };
+  const state = { showGen: true, siblings: false, children: true, ancestorsOnly: false, labels: true, clustering: true, marking: true, expanded: new Set(), childExtra: 0, focus: 0, rels: new Set(), relEdges: [], relOn: false, relReady: false, quals: new Set(), qualEdges: [], qualOn: false, qualReady: false, incs: new Set(), incEdges: [], incReady: false };
   let model = null;
   let activeSuggest = -1;
   let panelToken = 0;
@@ -48,14 +49,29 @@
   const tipBody = document.getElementById("tip-body");
   let focusRels = [];
   let focusQuals = [];
+  let focusIncs = [];
   let relToken = 0;
+  let incToken = 0;
+  // Rows rendered in the incoming list at once. Some fillers are used by
+  // thousands of definitions; the filter box narrows the list.
+  const INC_LIST_MAX = 300;
+  const TOLD_ISSUE = "https://github.com/erik-sundvalls-bots/opengalen-browser/issues/10";
+  const toldBanner = document.getElementById("told-banner");
 
   function setStatus(text) { status.textContent = text || ""; }
 
   function hashName() {
-    const match = /^#concept=(.*)$/.exec(location.hash);
-    if (!match || !match[1]) return "";
-    try { return decodeURIComponent(match[1]); } catch (err) { return match[1]; }
+    const concept = OG.parseHash(location.hash).concept;
+    return concept ? concept.trim() : "";
+  }
+
+  function hashLesson() {
+    const lesson = OG.parseHash(location.hash).params.lesson;
+    return lesson ? String(lesson) : "";
+  }
+
+  function conceptHref(name) {
+    return OG.buildHash(name, OG.parseHash(location.hash).params);
   }
 
   function queryName() {
@@ -73,8 +89,8 @@
   }
 
   function go(name, push) {
-    const next = "#concept=" + encodeURIComponent(name);
-    if (location.hash === next) showFocus(name);
+    const next = OG.buildHash(name, OG.parseHash(location.hash).params);
+    if ((location.hash || "") === next) showFocus(name);
     else if (push === false) history.replaceState(null, "", next);
     else location.hash = next;
   }
@@ -95,19 +111,56 @@
       state.qualOn = false;
       state.relReady = false;
       state.qualReady = false;
+      state.incs = new Set();
+      state.incReady = false;
       focusRels = [];
       focusQuals = [];
+      focusIncs = [];
     }
     hideTip();
     hideInfo();
     state.focus = id;
     state.relEdges = [];
     state.qualEdges = [];
+    state.incEdges = [];
     if (!state.qualReady) focusQuals = [];
     document.title = OG.groupHeading(model.graph, id) + " · OpenGALEN 8";
     draw();
     fillPanel(id);
     loadFocusRels(id);
+    loadFocusIncoming(id);
+  }
+
+  async function loadFocusIncoming(id) {
+    const token = ++incToken;
+    const g = model.graph;
+    const members = OG.equivMembers(g, id);
+    const group = new Set(members);
+    const rows = [];
+    const seen = new Set();
+    for (const mid of members) {
+      let part = [];
+      try { part = await OG.loadIncoming(model, mid); } catch (err) { part = []; }
+      for (const edge of part) {
+        if (group.has(edge.source)) continue;
+        const key = edge.prop + ":" + g.canon[edge.source];
+        if (seen.has(key)) continue;
+        seen.add(key);
+        rows.push(edge);
+      }
+    }
+    if (token !== incToken || state.focus !== id) return;
+    const nameOf = (edge) => g.names[g.canon[edge.source]].toLowerCase();
+    rows.sort((a, b) => (a.groupIndex - b.groupIndex) || (a.prop < b.prop ? -1 : a.prop > b.prop ? 1 : 0) || (nameOf(a) < nameOf(b) ? -1 : nameOf(a) > nameOf(b) ? 1 : 0));
+    focusIncs = rows;
+    if (!state.incReady) {
+      // Incoming lists can be large, so nothing is ticked to start with.
+      state.incs = new Set();
+      state.incReady = true;
+    }
+    state.incEdges = focusIncs.filter((edge) => state.incs.has(OG.edgeKey(edge)));
+    paintIncSection();
+    if (state.incEdges.length) draw();
   }
 
   async function loadFocusRels(id) {
@@ -151,11 +204,131 @@
         + (state.ancestorsOnly ? " · ancestors only" : state.children === false ? " · children hidden" : hiddenKids ? " · " + hiddenKids + " generated children hidden" : "")
         + (state.relOn && state.relEdges.length ? " · " + state.relEdges.length + " relationship" + (state.relEdges.length === 1 ? "" : "s") : "")
         + (state.qualOn && state.qualEdges.length ? " · " + state.qualEdges.length + " sanction" + (state.qualEdges.length === 1 ? "" : "s") : "")
+        + (state.incEdges.length ? " · " + state.incEdges.length + " incoming" : "")
+        + (g.variant === "told" ? " · told hierarchy" : "")
       );
+      syncToldBanner(lastView);
+      syncVariantLegend(lastView);
+      document.dispatchEvent(new CustomEvent("og-draw"));
     } catch (err) {
       setStatus("Could not lay out this neighbourhood. " + err.message);
     }
   }
+
+  /* Warn when the open concept, or the drawn graph, has a told OWL parent
+     link that the classified dump omitted. Those links are drawn in red. */
+  function syncToldBanner(view) {
+    if (!toldBanner || !model) return;
+    const rows = OG.toldRowsFor ? OG.toldRowsFor(model.graph, state.focus) : [];
+    const drawn = view && view.toldLinks ? view.toldLinks : 0;
+    if (!rows.length && !drawn) {
+      toldBanner.hidden = true;
+      return;
+    }
+    toldBanner.hidden = false;
+    toldBanner.replaceChildren();
+    const icon = document.createElement("b");
+    icon.textContent = "⚠ ";
+    icon.setAttribute("aria-hidden", "true");
+    const text = document.createElement("span");
+    if (model.graph.variant === "told") {
+      text.append("Red links are told parents that the classified dump does not have above the concept at all; see ");
+    } else {
+      text.append("Some links here come from the original OWL told axioms, not from the classified dump (shown in red). The published classification omitted them; see ");
+    }
+    const a = document.createElement("a");
+    a.href = TOLD_ISSUE;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "issue #10";
+    text.append(a, ".");
+    toldBanner.append(icon, text);
+  }
+
+  /* Hierarchy variant: the classified dump (default) or the told OWL
+     axioms. The told data is fetched on the first click only. */
+  const hierButtons = {
+    inferred: document.getElementById("hier-inferred"),
+    told: document.getElementById("hier-told"),
+  };
+  const variantLegend = document.getElementById("variant-legend");
+
+  function legendLine(color, dash, width, text) {
+    const row = document.createElement("span");
+    row.className = "lg";
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("width", "34");
+    svg.setAttribute("height", "10");
+    svg.setAttribute("aria-hidden", "true");
+    const line = document.createElementNS(svgNS, "line");
+    line.setAttribute("x1", "2");
+    line.setAttribute("x2", "32");
+    line.setAttribute("y1", "5");
+    line.setAttribute("y2", "5");
+    line.setAttribute("stroke", color);
+    line.setAttribute("stroke-width", String(width));
+    line.setAttribute("stroke-linecap", "round");
+    if (dash) line.setAttribute("stroke-dasharray", dash);
+    svg.append(line);
+    row.append(svg, document.createTextNode(text));
+    return row;
+  }
+
+  function syncVariantLegend(view) {
+    if (!variantLegend || !model) return;
+    const told = model.graph.variant === "told";
+    variantLegend.hidden = !told;
+    if (!told) return;
+    variantLegend.replaceChildren();
+    const head = document.createElement("b");
+    head.textContent = "Told hierarchy (before classification)";
+    variantLegend.append(
+      head,
+      legendLine("#0f6e6b", null, 1.6, "told, also a direct classified link"),
+      legendLine(OG.REFINED_COLOR || "#3a5fb0", "10 3 2 3", 1.8, "told, classifier moved it up" + (view && view.refinedLinks ? " (" + view.refinedLinks + " here)" : "")),
+      legendLine(OG.TOLD_COLOR || "#d0262d", null, 2.4, "told, not in the classified dump" + (view && view.toldLinks ? " (" + view.toldLinks + " here)" : "")),
+    );
+  }
+
+  function syncHierButtons(busy) {
+    const told = !!(model && model.graph.variant === "told");
+    hierButtons.inferred.setAttribute("aria-pressed", told ? "false" : "true");
+    hierButtons.told.setAttribute("aria-pressed", told ? "true" : "false");
+    if (busy) hierButtons.told.setAttribute("aria-busy", "true");
+    else hierButtons.told.removeAttribute("aria-busy");
+    document.body.classList.toggle("told-mode", told);
+  }
+
+  async function setHierarchy(which) {
+    if (!model) return;
+    const current = model.graph.variant === "told" ? "told" : "inferred";
+    if (which === current) return;
+    if (which === "inferred") {
+      model.graph = model.inferredGraph || model.graph;
+    } else {
+      syncHierButtons(true);
+      setStatus("Loading the told hierarchy…");
+      try {
+        const told = await OG.loadToldVariant(model);
+        model.inferredGraph = model.inferredGraph || model.graph;
+        model.toldMeta = told.meta;
+        model.graph = told.graph;
+      } catch (err) {
+        syncHierButtons(false);
+        setStatus("Could not load the told hierarchy. " + (err.message || String(err)));
+        return;
+      }
+    }
+    state.expanded = new Set();
+    state.childExtra = 0;
+    syncHierButtons(false);
+    draw();
+    fillPanel(state.focus);
+  }
+
+  hierButtons.inferred.addEventListener("click", () => setHierarchy("inferred"));
+  hierButtons.told.addEventListener("click", () => setHierarchy("told"));
 
   function bindGraph(view) {
     const svg = d3.select("#g");
@@ -209,7 +382,9 @@
         if (event.pointerType && event.pointerType !== "mouse") return;
         tip.classList.remove("is-touch");
         const target = model.graph.names[rel.targetId];
-        tipBody.innerHTML = "<b>" + escapeHtml(edgeLabel(rel)) + "</b> → " + escapeHtml(OG.spaced(target));
+        tipBody.innerHTML = rel.kind === "inc"
+          ? escapeHtml(OG.spaced(model.graph.names[rel.sourceId])) + " <b>" + escapeHtml(edgeLabel(rel)) + "</b> → " + escapeHtml(OG.spaced(target))
+          : "<b>" + escapeHtml(edgeLabel(rel)) + "</b> → " + escapeHtml(OG.spaced(target));
         tip.hidden = false;
         moveTip(event);
       })
@@ -228,7 +403,7 @@
           return;
         }
         hideTip();
-        go(model.graph.names[rel.targetId]);
+        go(model.graph.names[rel.kind === "inc" ? rel.sourceId : rel.targetId]);
       });
   }
 
@@ -291,7 +466,7 @@
       children.push(name);
       labelKeys.add(key);
     }
-    for (const rel of [...(view.relLinks || []), ...(view.qualLinks || [])]) {
+    for (const rel of [...(view.relLinks || []), ...(view.qualLinks || []), ...(view.incLinks || [])]) {
       if (rel.source !== d.key) continue;
       const name = drawnName(view, rel.target);
       if (!name) continue;
@@ -476,21 +651,29 @@
     document.querySelectorAll(".qual-line").forEach((li) => paintPhrase(li, li.dataset.phrase || ""));
     const grail = document.getElementById("grail-text");
     if (grail && grail.dataset.raw) paintColored(grail, grail.dataset.raw);
+    document.dispatchEvent(new CustomEvent("og-panel"));
   }
 
   function shownCountText(selected, total) {
     return "shown " + selected + " of " + total;
   }
 
+  function pickEdges(kind) {
+    return kind === "rel" ? focusRels : kind === "qual" ? focusQuals : focusIncs;
+  }
+  function pickSelected(kind) {
+    return kind === "rel" ? state.rels : kind === "qual" ? state.quals : state.incs;
+  }
+
   function updatePickCount(kind) {
-    const edges = kind === "rel" ? focusRels : focusQuals;
-    const selected = kind === "rel" ? state.rels : state.quals;
+    const edges = pickEdges(kind);
+    const selected = pickSelected(kind);
     const el = document.getElementById(kind + "-count");
     if (el) el.textContent = shownCountText(selected.size, edges.length);
   }
 
   function syncPickChecks(kind) {
-    const selected = kind === "rel" ? state.rels : state.quals;
+    const selected = pickSelected(kind);
     const list = document.getElementById(kind + "-list");
     if (!list) return;
     list.querySelectorAll("input[type=checkbox]").forEach((box) => {
@@ -517,7 +700,16 @@
     count.id = kind + "-count";
     count.className = "rel-count";
     all.addEventListener("click", () => {
-      const edges = kind === "rel" ? focusRels : focusQuals;
+      if (kind === "inc") {
+        // All ticks the rows currently listed (filtered, at most INC_LIST_MAX).
+        const list = document.getElementById("inc-list");
+        const keys = new Set(state.incs);
+        if (list) list.querySelectorAll("input[type=checkbox]").forEach((box) => keys.add(box.dataset.key));
+        state.incs = keys;
+        applyIncSelection();
+        return;
+      }
+      const edges = pickEdges(kind);
       const keys = new Set(edges.map((edge) => OG.edgeKey(edge)));
       if (kind === "rel") { state.rels = keys; state.relOn = keys.size > 0; }
       else { state.quals = keys; state.qualOn = keys.size > 0; }
@@ -525,7 +717,8 @@
       else applyQualSelection();
     });
     none.addEventListener("click", () => {
-      if (kind === "rel") { state.rels = new Set(); state.relOn = false; applyRelSelection(); }
+      if (kind === "inc") { state.incs = new Set(); applyIncSelection(); }
+      else if (kind === "rel") { state.rels = new Set(); state.relOn = false; applyRelSelection(); }
       else { state.quals = new Set(); state.qualOn = false; applyQualSelection(); }
     });
     actions.append(all, none, count);
@@ -539,10 +732,20 @@
     const box = document.createElement("input");
     box.type = "checkbox";
     box.dataset.key = key;
-    box.checked = (kind === "rel" ? state.rels : state.quals).has(key);
+    box.checked = pickSelected(kind).has(key);
     const text = document.createElement("span");
     text.className = "edge-pick-text";
-    if (kind === "qual" && edge.phrase) {
+    if (kind === "inc") {
+      const sourceName = g ? OG.neighbourLabel(g, edge.source) : "";
+      text.append(OG.spaced(sourceName) + " ");
+      const prop = document.createElement("span");
+      prop.className = "rel-word";
+      prop.style.color = edge.color || "";
+      prop.style.fontWeight = "700";
+      prop.textContent = edge.prop || "";
+      text.append(prop, " this");
+      text.title = (g ? g.names[edge.source] : "") + " " + (edge.prop || "") + " " + (g ? g.names[state.focus] : "");
+    } else if (kind === "qual" && edge.phrase) {
       text.classList.add("qual-line");
       text.dataset.phrase = edge.phrase;
       paintPhrase(text, edge.phrase);
@@ -556,22 +759,23 @@
       const targetName = edge.targetName || (g && g.names[edge.target]) || "";
       if (targetName) text.append(" " + OG.spaced(targetName));
     }
-    const id = (kind === "rel" ? "rel-pick-" : "qual-pick-") + key.replace(/[^A-Za-z0-9_-]+/g, "_");
+    const id = kind + "-pick-" + key.replace(/[^A-Za-z0-9_-]+/g, "_");
     box.id = id;
     label.setAttribute("for", id);
     // Keep the input inside the label as well, and still set for/id so
     // the control is a real labelled checkbox for keyboard users.
     box.addEventListener("change", () => {
-      const selected = kind === "rel" ? state.rels : state.quals;
+      const selected = pickSelected(kind);
       if (box.checked) {
         selected.add(key);
         if (kind === "rel") state.relOn = true;
-        else state.qualOn = true;
+        else if (kind === "qual") state.qualOn = true;
       } else {
         selected.delete(key);
       }
       if (kind === "rel") applyRelSelection();
-      else applyQualSelection();
+      else if (kind === "qual") applyQualSelection();
+      else applyIncSelection();
     });
     label.append(box, text);
     return label;
@@ -628,6 +832,68 @@
     syncPickChecks("rel");
     syncActions();
     if (model) draw();
+  }
+
+  function applyIncSelection() {
+    state.incEdges = focusIncs.filter((edge) => state.incs.has(OG.edgeKey(edge)));
+    syncPickChecks("inc");
+    if (model) draw();
+  }
+
+  function paintIncSection() {
+    const box = document.getElementById("inc-box");
+    if (!box) return;
+    box.replaceChildren();
+    if (!focusIncs.length) {
+      box.textContent = "No definition uses this concept as a role filler.";
+      box.className = "muted";
+      return;
+    }
+    box.className = "";
+    box.append(makeAllNone("inc"));
+    const g = model.graph;
+    const filter = document.createElement("input");
+    filter.id = "inc-filter";
+    filter.type = "search";
+    filter.placeholder = "Filter " + focusIncs.length + " incoming";
+    filter.setAttribute("aria-label", "Filter incoming relationships");
+    const list = document.createElement("div");
+    list.id = "inc-list";
+    list.className = "edge-list";
+    list.setAttribute("role", "group");
+    list.setAttribute("aria-label", "Incoming relationships to draw");
+    const more = document.createElement("p");
+    more.className = "muted note-line";
+    const paint = () => {
+      const needle = filter.value.trim().toLowerCase();
+      list.replaceChildren();
+      let shown = 0;
+      let matched = 0;
+      let lastGroup = null;
+      for (const edge of focusIncs) {
+        if (needle) {
+          const hay = (edge.prop + " " + g.names[edge.source] + " " + OG.spaced(OG.neighbourLabel(g, edge.source))).toLowerCase();
+          if (!hay.includes(needle)) continue;
+        }
+        matched++;
+        if (shown >= INC_LIST_MAX) continue;
+        if (edge.group !== lastGroup) {
+          const heading = document.createElement("div");
+          heading.className = "rel-group";
+          heading.textContent = edge.group;
+          list.append(heading);
+          lastGroup = edge.group;
+        }
+        list.append(makePickRow("inc", edge, g));
+        shown++;
+      }
+      more.textContent = matched > shown ? "Listing " + shown + " of " + matched + ". Type in the filter to narrow the list." : "";
+      more.hidden = !more.textContent;
+    };
+    filter.addEventListener("input", paint);
+    box.append(filter, list, more);
+    paint();
+    updatePickCount("inc");
   }
 
   function applyQualSelection() {
@@ -744,30 +1010,51 @@
       p.textContent = "Language note: " + label;
       official.after(p);
     }
+    const defSlot = section("Definition");
+    defSlot.el.id = "def-section";
+    defSlot.body.id = "def-text";
+    defSlot.body.textContent = "Loading the definition…";
+    makeDefinitionToggle(defSlot);
     const relSlot = section("Relationships", "Dashed arrows are definition roles, pointing at the filler. Is-a links have no arrowheads. Tick the items you want on the graph. All and None change the whole list. The first 16 are checked to start with; you can check more, or fewer. The count is how many are checked. The Relationships button turns drawing on or off without forgetting the ticks. A new concept resets the list. Ticking a box while drawing is off turns it on.");
     relSlot.el.id = "rel-section";
     relSlot.body.id = "rel-box";
     relSlot.body.textContent = "Loading definition relationships…";
-    const defSlot = section("Definition");
-    defSlot.body.id = "def-text";
-    defSlot.body.textContent = "Loading the definition…";
     const qualSlot = section("Sanctions and qualifiers", "Dotted arrows are sanctions and qualifiers: a role that is allowed for this concept, not a definition link. They use one colour, distinct from is-a and from the dashed definition-role arrows. Tick the items you want on the graph, as with Relationships. The first 16 are checked to start with; you can check more, or fewer. The Sanctions and qualifiers button turns drawing on or off without forgetting the ticks. A new concept resets the list. Ticking a box while drawing is off turns it on.");
     qualSlot.el.id = "qual-section";
     const rubricSlot = section("Dissection rubric");
     const grailSlot = section("GRAIL source");
+    grailSlot.el.id = "grail-section";
     qualSlot.el.hidden = rubricSlot.el.hidden = grailSlot.el.hidden = true;
 
     const parents = hier.parentsOf(id);
-    const parentSlot = section("Parents");
+    const toldMode = g.variant === "told";
+    const parentSlot = section(toldMode ? "Told parents" : "Parents", toldMode ? "Told parents come from the OWL translation of the GRAIL sources, before classification: SubClassOf(A B) and the named base B of a definition A = B which …. A blue “moved up” mark means the classifier kept B as an ancestor but put more specific parents in between; a red “not in dump” mark means the classified dump does not have B above this concept at all." : null);
+    parentSlot.el.id = "parent-section";
     const shownParents = parents.filter((pid) => state.showGen || !g.gen[pid]);
     const hiddenParents = parents.length - shownParents.length;
-    fillLinks(parentSlot.body, shownParents);
+    const markFor = (child, parent) => {
+      if (!toldMode) return OG.isToldLink(g, child, parent);
+      const v = OG.linkVariant(g, child, parent);
+      return v === "missing" ? true : v === "refined" ? "refined" : false;
+    };
+    fillLinks(parentSlot.body, shownParents, (pid) => markFor(id, pid));
     if (hiddenParents) note(parentSlot.body, hiddenParents + (hiddenParents === 1 ? " generated parent hidden" : " generated parents hidden"), "Turn on “Show generated classes” to list them.");
+
+    if (toldMode && g.base) {
+      // Compare with the classifier's parents of the same group.
+      const base = g.base;
+      const baseParents = OG.collapsedHierarchy(base, id).parentsOf(id).filter((pid) => state.showGen || !base.gen[pid]);
+      const toldSet = new Set(parents.map((pid) => base.canon[pid]));
+      const clsSlot = section("Classifier parents", "The direct parents of this concept in the classified (inferred) hierarchy, for comparison with the told parents above. “not told” marks a parent the classifier found that no told axiom of this concept states.");
+      fillLinks(clsSlot.body, baseParents, (pid) => (toldSet.has(base.canon[pid]) ? false : "inferred"));
+      parentSlot.el.after(clsSlot.el);
+    }
 
     const allKids = hier.childrenOf(id);
     const kids = allKids.filter((cid) => state.showGen || !g.gen[cid]);
     const hiddenKids = allKids.length - kids.length;
     const childSlot = section("Children");
+    childSlot.el.id = "child-section";
     const filter = document.createElement("input");
     filter.id = "child-filter";
     filter.placeholder = "Filter " + allKids.length + " children";
@@ -782,7 +1069,7 @@
         const hay = (OG.groupHeading(g, cid) + " " + OG.spaced(OG.groupHeading(g, cid))).toLowerCase();
         return hay.includes(needle);
       }).slice(0, 80);
-      fillLinks(childList, matched);
+      fillLinks(childList, matched, (cid) => markFor(cid, id));
       if (kids.length > matched.length) note(childList, "Showing " + matched.length + " of " + kids.length + ".");
     };
     filter.addEventListener("input", paintKids);
@@ -801,7 +1088,7 @@
         if (mid === id) continue;
         const li = document.createElement("li");
         const a = document.createElement("a");
-        a.href = "#concept=" + encodeURIComponent(g.names[mid]);
+        a.href = conceptHref(g.names[mid]);
         a.textContent = OG.spaced(g.names[mid]);
         a.title = g.names[mid];
         li.append(a);
@@ -815,7 +1102,7 @@
       for (const mid of members) {
         const li = document.createElement("li");
         const a = document.createElement("a");
-        a.href = "#concept=" + encodeURIComponent(g.names[mid]);
+        a.href = conceptHref(g.names[mid]);
         a.textContent = OG.spaced(g.names[mid]);
         a.title = g.names[mid];
         li.append(a);
@@ -829,6 +1116,12 @@
       }
       namesSlot.body.append(list);
     }
+
+    const incSlot = section("Incoming relationships", "Concepts whose OWL definitions use this concept as a role filler, shown as the source concept and the role, for example Thumb hasOrdinalPosition first. Nothing is ticked to start with, because some concepts are used by thousands of definitions. Tick a row to add that concept and a dashed arrow pointing at this concept to the graph. The filter narrows the list; at most " + INC_LIST_MAX + " rows are listed at once, and All ticks the rows that are listed. The count is how many are ticked. A new concept resets the list.");
+    incSlot.el.id = "inc-section";
+    incSlot.body.id = "inc-box";
+    incSlot.body.textContent = "Loading incoming relationships…";
+    if (focusIncs.length && state.focus === id) paintIncSection();
 
     Promise.all(members.map((mid) => OG.loadRecord(model, mid))).then((recs) => {
       if (token !== panelToken) return;
@@ -892,6 +1185,8 @@
         paintColored(pre, rec.g);
         grailSlot.body.append(pre);
       }
+      panel.appendChild(incSlot.el);
+      document.dispatchEvent(new CustomEvent("og-panel"));
       if (rec && rec.l && rec.l !== title.textContent && rec.l !== (model.labels[String(id)] || "")) {
         const p = document.createElement("p");
         p.className = "muted";
@@ -899,8 +1194,44 @@
         official.after(p);
       }
     }).catch(() => {
-      if (token === panelToken) defSlot.body.textContent = "The definition shard could not be loaded.";
+      if (token !== panelToken) return;
+      defSlot.body.textContent = "The definition shard could not be loaded.";
+      document.dispatchEvent(new CustomEvent("og-panel"));
     });
+  }
+
+  function definitionExpanded() {
+    try { return localStorage.getItem("og-definition") !== "collapsed"; }
+    catch (err) { return true; }
+  }
+
+  function setDefinitionOpen(open) {
+    const body = document.getElementById("def-text");
+    const toggle = document.getElementById("def-toggle");
+    if (body) body.hidden = !open;
+    if (toggle) {
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.title = open ? "Collapse definition" : "Expand definition";
+    }
+    try { localStorage.setItem("og-definition", open ? "open" : "collapsed"); }
+    catch (err) { /* private mode */ }
+  }
+
+  function makeDefinitionToggle(slot) {
+    const heading = slot.el.querySelector("h3");
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.id = "def-toggle";
+    toggle.className = "def-toggle";
+    toggle.setAttribute("aria-controls", "def-text");
+    const chevron = document.createElement("span");
+    chevron.className = "def-chevron";
+    chevron.setAttribute("aria-hidden", "true");
+    toggle.append(chevron, document.createTextNode("Definition"));
+    heading.textContent = "";
+    heading.append(toggle);
+    toggle.addEventListener("click", () => setDefinitionOpen(toggle.getAttribute("aria-expanded") !== "true"));
+    setDefinitionOpen(definitionExpanded());
   }
 
   function section(heading, info) {
@@ -914,7 +1245,7 @@
     return { el, body };
   }
 
-  function fillLinks(container, ids) {
+  function fillLinks(container, ids, isTold) {
     container.innerHTML = "";
     if (!ids.length) {
       const p = document.createElement("p");
@@ -931,11 +1262,32 @@
     for (const id of ids) {
       const li = document.createElement("li");
       const a = document.createElement("a");
-      a.href = "#concept=" + encodeURIComponent(model.graph.names[id]);
+      a.href = conceptHref(model.graph.names[id]);
       a.textContent = OG.spaced(OG.neighbourLabel(model.graph, id));
       a.title = OG.groupHeading(model.graph, id);
       if (model.graph.gen[id]) a.className = "gen";
       li.append(a);
+      const told = isTold ? isTold(id) : false;
+      if (told === "refined") {
+        const mark = document.createElement("span");
+        mark.className = "refined-mark";
+        mark.textContent = "moved up";
+        mark.title = "Told parent that the classifier kept as an ancestor, with more specific parents in between";
+        li.append(" ", mark);
+      } else if (told === "inferred") {
+        const mark = document.createElement("span");
+        mark.className = "refined-mark";
+        mark.textContent = "not told";
+        mark.title = "Found by the classifier; no told axiom of this concept states it";
+        li.append(" ", mark);
+      } else if (told) {
+        const mark = document.createElement("span");
+        mark.className = "told-mark";
+        const toldMode = model.graph.variant === "told";
+        mark.textContent = toldMode ? "not in dump" : "told";
+        mark.title = toldMode ? "Told parent that the classified dump does not have above this concept" : "Told OWL SubClassOf link, not from the classified dump";
+        li.append(" ", mark);
+      }
       list.append(li);
     }
   }
@@ -1131,9 +1483,100 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => { if (model) draw(); }, 150);
   });
+
+  const ASSET = "19";
+  const readyWaiters = [];
+  function setSwitch(key, on) {
+    if (!model || !Object.prototype.hasOwnProperty.call(state, key)) return;
+    const want = !!on;
+    if (!!state[key] === want) return;
+    state[key] = want;
+    const ids = { showGen: "tog-gen", labels: "tog-labels", clustering: "tog-cluster", marking: "tog-mark" };
+    const button = document.getElementById(ids[key] || "");
+    if (button) button.setAttribute("aria-checked", want ? "true" : "false");
+    if (key === "showGen") state.childExtra = 0;
+    if (key === "clustering") {
+      state.expanded = new Set();
+      syncMarking();
+    }
+    if (key === "marking") syncMarking();
+    draw();
+    fillPanel(state.focus);
+  }
+  function ensureAction(act, on) {
+    const current = act === "children" ? childrenShown()
+      : act === "siblings" ? siblingsShown()
+      : act === "ancestors" ? !!state.ancestorsOnly
+      : act === "rels" ? !!state.relOn
+      : act === "quals" ? !!state.qualOn
+      : null;
+    if (current == null || current === !!on) return;
+    applyAction(act);
+  }
+  function ensureTutorial() {
+    if (!ensureTutorial.promise) {
+      ensureTutorial.promise = new Promise((resolve, reject) => {
+        const css = document.createElement("link");
+        css.rel = "stylesheet";
+        css.href = "css/tutorial.css?v=" + ASSET;
+        document.head.appendChild(css);
+        const script = document.createElement("script");
+        script.src = "js/tutorial.js?v=" + ASSET;
+        script.onload = () => {
+          if (!OG.tutorial) {
+            ensureTutorial.promise = null;
+            reject(new Error("Tutorial did not start."));
+            return;
+          }
+          resolve(OG.tutorial);
+        };
+        script.onerror = () => {
+          ensureTutorial.promise = null;
+          reject(new Error("The tutorial script did not load."));
+        };
+        document.body.appendChild(script);
+      });
+    }
+    return ensureTutorial.promise;
+  }
+  OG.tutorialHost = {
+    ready: () => !!model,
+    onReady(fn) { if (model) fn(); else readyWaiters.push(fn); },
+    go: (name) => go(name),
+    ensureAction: ensureAction,
+    setSwitch: setSwitch,
+    openPanel: () => setPanelOpen(true),
+    focusName: () => (model ? model.graph.names[state.focus] : "")
+  };
+  function startLesson(id, step) {
+    closeAbout();
+    ensureTutorial().then((api) => api.open(id, step)).catch((err) => setStatus(err.message || String(err)));
+  }
+  const tourStart = document.getElementById("tour-start");
+  if (tourStart) tourStart.addEventListener("click", () => startLesson("orientation", 1));
+  document.querySelectorAll("[data-lesson]").forEach((button) => {
+    button.addEventListener("click", () => startLesson(button.dataset.lesson, 1));
+  });
+  function openTutorialList() {
+    ensureTutorial().then((api) => api.openToc()).catch((err) => setStatus(err.message || String(err)));
+  }
+  const lessonsBtn = document.getElementById("lessons-btn");
+  if (lessonsBtn) lessonsBtn.addEventListener("click", openTutorialList);
+  const tutorialOpen = document.getElementById("tutorial-open");
+  if (tutorialOpen) tutorialOpen.addEventListener("click", openTutorialList);
+  const tutorialReset = document.getElementById("tutorial-reset");
+  if (tutorialReset) tutorialReset.addEventListener("click", () => {
+    ensureTutorial().then((api) => api.resetProgress()).catch((err) => setStatus(err.message || String(err)));
+  });
+
   addEventListener("hashchange", () => {
     const name = hashName();
-    if (name) showFocus(name);
+    if (name && model) {
+      const known = model.graph.byName.has(name);
+      const same = known && model.graph.names[state.focus] === name;
+      if (!same) showFocus(name);
+    }
+    if (typeof OG.onHash === "function") OG.onHash();
   });
 
   OG.loadAll(setStatus).then((loaded) => {
@@ -1144,15 +1587,20 @@
       aboutCounts.textContent = counts.concepts.toLocaleString() + " concepts and "
         + counts.uniqueParentLinks.toLocaleString() + " parent links, from the with-property-chains hierarchy.";
     }
-    const named = requestedName();
+    const parsed = OG.parseHash(location.hash);
+    const named = parsed.concept || queryName();
     const start = named && model.graph.byName.has(named) ? named : model.meta.defaultConcept;
-    if (!hashName() && start) {
+    if (!parsed.concept && start) {
       const url = new URL(location.href);
       url.searchParams.delete("concept");
       const search = url.searchParams.toString();
-      history.replaceState(null, "", url.pathname + (search ? "?" + search : "") + "#concept=" + encodeURIComponent(start));
+      history.replaceState(null, "", url.pathname + (search ? "?" + search : "") + OG.buildHash(start, parsed.params));
     }
     showFocus(start);
+    readyWaiters.splice(0).forEach((fn) => fn());
+    if (OG.parseHash(location.hash).params.lesson) {
+      ensureTutorial().then((api) => api.syncFromHash()).catch((err) => setStatus(err.message || String(err)));
+    }
   }).catch((err) => {
     setStatus(err.message || String(err));
     panel.innerHTML = "<h2>The hierarchy did not load</h2><p class='muted'>" + escapeHtml(err.message || String(err)) + "</p>";
